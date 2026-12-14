@@ -433,6 +433,15 @@ def tk_embed_parent(widget: tk.Misc) -> EmbedParent:
     """Return the native parent handle and positioning mode for *widget*."""
     require_tk_thread(widget)
     widget.update_idletasks()
+
+    if sys.platform not in {"win32", "darwin"}:
+        windowing_system = str(widget.tk.call("tk", "windowingsystem"))
+        if windowing_system != "x11":
+            raise RuntimeError(
+                "tkwry Linux embedding requires Tk's x11 windowing system; "
+                f"got {windowing_system!r}"
+            )
+
     wid = widget.winfo_id()
 
     if sys.platform == "win32":
