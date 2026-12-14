@@ -64,6 +64,30 @@ def test_embed_parent_returns_nonzero_handle(tk_root) -> None:
     assert embed.handle != 0
 
 
+def test_linux_embed_parent_rejects_non_x11_tk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class FakeTk:
+        def call(self, *args: str) -> str:
+            assert args == ("tk", "windowingsystem")
+            return "wayland"
+
+    class FakeWidget:
+        tk = FakeTk()
+
+        def update_idletasks(self) -> None:
+            pass
+
+        def winfo_id(self) -> int:
+            raise AssertionError("winfo_id must not be read for non-X11 Tk")
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(_parent, "require_tk_thread", lambda _widget: None)
+
+    with pytest.raises(RuntimeError, match="requires Tk's x11 windowing system"):
+        tk_embed_parent(FakeWidget())  # type: ignore[arg-type]
+
+
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS-only drawable probe")
 def test_mac_real_tk_drawable_probe_succeeds(tk_root) -> None:
     """Exercise the real TkMacOSX drawable probe against the running Tk build."""

@@ -3184,8 +3184,8 @@ fn pump_events(max_iterations: Option<usize>) -> bool {
 }
 
 #[pyfunction]
-fn ensure_gtk_init() {
-    let _ = gtk_init::ensure_gtk_initialized();
+fn ensure_gtk_init() -> PyResult<()> {
+    gtk_init::ensure_gtk_initialized().map_err(pyo3::exceptions::PyRuntimeError::new_err)
 }
 
 /// Mark a wakeup-pipe write FD non-blocking (``O_NONBLOCK`` / ``PIPE_NOWAIT``).

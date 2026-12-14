@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Linux X11/XWayland child embedding now constrains GDK to X11 when tkwry owns
+  GTK initialization and returns an actionable creation error if another
+  library already initialized GTK/GDK on a non-X11 backend instead of allowing
+  wry's X11 path to panic.
+
 ### Changed
 
 - Bump wry ``0.56.1`` → ``0.57.0`` (MSRV 1.85; Windows crate stack drops

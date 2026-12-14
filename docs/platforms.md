@@ -88,6 +88,13 @@ Support is **best-effort** — not a release blocker for Windows/macOS wheels.
 CI runs the integration suite under **Xvfb**; real-desktop / Wayland timing
 may still differ. GTK is pumped on a Tk timer automatically after install.
 
+Tk supplies an X11 window ID on Linux, including when Tk runs through
+XWayland in a Wayland desktop session. When tkwry initializes GTK first it
+constrains GDK to the X11 backend before opening the display. If another
+library has already initialized GTK/GDK on Wayland or another non-X11 backend,
+WebView creation raises a normal runtime error with backend context; initialize
+tkwry first or start the process with GDK_BACKEND=x11.
+
 For `place` layouts, pass explicit `width`/`height` so host `winfo_*`
 settles; native size follows those `winfo_*` values (see
 [Usage — Layout / resize](usage.md#layout--resize)).
